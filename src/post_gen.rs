@@ -11,7 +11,6 @@ const POST_TEMPLATE: &'static str = r"
             <h3 class='post-title'>{0}</h3>
             <div class='post-date'>{1}</div>
         </header>
-
         <main class='post-content'>{2}</main>
         {3}
     </article>
@@ -105,14 +104,17 @@ fn parse_post_file(number: u32) -> Result<PostData, Box<dyn Error>> {
 
     let mut line = String::new();
     reader.read_line(&mut line)?;
-    post_data.title = line
-        .split("title:")
-        .collect::<Vec<&str>>()[1]
-        .trim()
-        .to_string();
+    if line.contains("title:") {
+        post_data.title = line
+            .split("title:")
+            .collect::<Vec<&str>>()[1]
+            .trim()
+            .to_string();
 
-    let mut line = String::new();
-    reader.read_line(&mut line)?;
+        line = String::new();
+        reader.read_line(&mut line)?;
+    }
+
     post_data.date = line
         .split("date:")
         .collect::<Vec<&str>>()[1]

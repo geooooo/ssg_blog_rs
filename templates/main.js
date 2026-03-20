@@ -1,5 +1,3 @@
-var imgPreviewElement = null;
-var shadowElement = null;
 var loaderElement = null;
 var lazyLoadObserver = null;
 
@@ -18,10 +16,8 @@ function onWindowLoad() {
     delete window.ssg_blog_rs_postsPerLoadCount;
     delete window.ssg_blog_rs_postCount;
 
-    shadowElement = window.document.querySelector(".shadow");
     loaderElement = window.document.querySelector(".loader");
     
-    window.document.body.addEventListener("click", onDocumentBodyClick);
 
     startPostsLazyLoad();
 }
@@ -35,14 +31,12 @@ function hideLoader() {
 }
 
 function startPostsLazyLoad() {
-    var lazyLoadMarkerElement = window.document.querySelector("#lazy-load-marker");
-
     var lazyLoadObserver = new IntersectionObserver(function(entries) {
         if (entries[0].isIntersecting) {
             loadPosts();
         }
     });
-    lazyLoadObserver.observe(lazyLoadMarkerElement);
+    lazyLoadObserver.observe(loaderElement);
 }
 
 function stopPostsLazyLoad() {
@@ -100,56 +94,6 @@ function loadPosts() {
 
         console.log("Lazy load end (posts remain = " + postCount + ")");
     });
-}
-
-function onClickOutside() {
-    hideImgPreview();
-}
-
-function onDocumentBodyClick(event) {
-    var target = event.target;
-
-    if (target.closest == null) {
-        return;
-    }
-
-    onImageClickForPreview(target.closest(".preview-container") == null ? null : target);
-}
-
-function onImageClickForPreview(imgElement) {
-    if (imgPreviewElement != null) {
-        hideImagePreview();
-    } else if (imgElement != null) {
-        showImagePreview(imgElement);
-    }
-}
-
-function hideImagePreview() {
-    if (imgPreviewElement == null) {
-        return;
-    }
-
-    var containerElement = imgPreviewElement.closest(".preview-container");
-    containerElement.classList.toggle("preview-container_active");
-    imgPreviewElement = null;
-
-    toggleShadow();
-}
-
-function showImagePreview(imgElement) {
-    if (imgPreviewElement != null) {
-        return;
-    }
-
-    imgPreviewElement = imgElement;
-    var containerElement = imgElement.closest(".preview-container");
-    containerElement.classList.toggle("preview-container_active");
-    
-    toggleShadow();
-}
-
-function toggleShadow() {
-    shadowElement.classList.toggle("shadow_visible");
 }
 
 main();

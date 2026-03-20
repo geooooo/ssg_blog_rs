@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "My SSG for blog site by Rust",
   "bin": {
-    "ssg_blog_rs": "cargo run --release"
+    "ssg_blog_rs": "target/release/ssg_blog_rs"
   },
   "scripts": {
     "postinstall": "cargo build --release"
