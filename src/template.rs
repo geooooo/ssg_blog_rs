@@ -4,7 +4,9 @@ use std::collections::HashMap;
 use std::fs::{self, File};
 use std::io::{BufRead, BufReader, Write};
 use regex::Regex;
-use super::params::{TEMPLATE_NAMES, TEMP_NAME_POSTFIX};
+use super::params::TEMPLATE_NAMES;
+
+const TEMP_NAME_POSTFIX: &'static str = "tmp";
 
 pub fn insert_content_into_templates(
     target_dir: &str, 

@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::fs;
-use std::env;
 use std::path::PathBuf;
 use std::error::Error;
 use std::fmt::{Display, Debug};
@@ -16,7 +15,7 @@ const NAV_ITEM_TEMPLATE: &'static str = r"
 
 #[derive(Debug)]
 #[allow(unused)]
-struct NotExistsError(PathBuf);
+struct NotExistsError(&'static str);
 
 impl Error for NotExistsError {}
 
@@ -39,18 +38,15 @@ pub struct SSGBlogConfig {
 impl SSGBlogConfig {
     const CONFIG_FILE_NAME: &'static str = "ssg-blog.config.json";
 
-    pub fn search_config_file() -> Result<PathBuf, Box<dyn Error>> {
-        let current_dir_path = env::current_dir()?;
-        let config_path = current_dir_path.join(Self::CONFIG_FILE_NAME);
-
-        if !fs::exists(&config_path)? {
-            return Err(Box::new(NotExistsError(config_path)))
+    pub fn search_config_file() -> Result<&'static str, Box<dyn Error>> {
+        if !fs::exists(Self::CONFIG_FILE_NAME)? {
+            return Err(Box::new(NotExistsError(Self::CONFIG_FILE_NAME)))
         }
 
-        Ok(config_path)
+        Ok(Self::CONFIG_FILE_NAME)
     }
 
-    pub fn parse_config(config_path: &PathBuf) -> Result<SSGBlogConfig, Box<dyn Error>> {
+    pub fn parse_config(config_path: &str) -> Result<SSGBlogConfig, Box<dyn Error>> {
         let json_content = fs::read_to_string(config_path)?;
         let config: SSGBlogConfig = serde_json::from_str(&json_content)?;
 

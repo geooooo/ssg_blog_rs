@@ -1,9 +1,22 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::fs;
-use std::env;
 use std::fmt::{Debug, Display};
-use super::params::{POSTS_TEMP_DIR, ASSETS_DIR, POSTS_DIR, TEMPLATE_PATHS};
+use super::params::{POSTS_TEMP_DIR, POSTS_DIR};
+
+const TEMPLATE_NAMES: [&'static str; 3] = [
+    "index.html",
+    "styles.css",
+    "main.js",
+];
+
+const TEMPLATES: [&'static str; 3] = [
+    include_str!("../templates/index.html"),
+    include_str!("../templates/styles.css"),
+    include_str!("../templates/main.js"),
+];
+
+const ASSETS_DIR: &'static str = "assets";
 
 #[derive(Debug)]
 #[allow(unused)]
@@ -51,34 +64,22 @@ pub fn copy_assets(target_dir: &str) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn move_posts(target_dir: &str) -> Result<(), Box<dyn Error>> {
-    let posts_temp_dir_path = env::current_exe()?
-        .parent().unwrap()
-        .parent().unwrap()
-        .to_path_buf()
-        .join(POSTS_TEMP_DIR);
-    let source_assets_path = PathBuf::from(&posts_temp_dir_path);
-    let target_assets_path = PathBuf::from(target_dir).join(POSTS_DIR);
+    let source_posts_path = PathBuf::from(POSTS_TEMP_DIR);
+    let target_posts_path = PathBuf::from(target_dir).join(POSTS_DIR);
 
-    copy_dir_recursive(&source_assets_path, &target_assets_path)?;
+    copy_dir_recursive(&source_posts_path, &target_posts_path)?;
 
-    fs::remove_dir_all(&source_assets_path)
-        .map_err(|_| CleanError(source_assets_path))?;
+    fs::remove_dir_all(&source_posts_path)
+        .map_err(|_| CleanError(target_posts_path))?;
 
     Ok(())
 }
 
 pub fn copy_templates(target_dir: &str) -> Result<(), Box<dyn Error>> {
-    for source_template_path in TEMPLATE_PATHS {
-        let source_template_path = env::current_exe()?
-            .parent().unwrap()
-            .parent().unwrap()
-            .to_path_buf()
-            .join(source_template_path);
-        let template_name = source_template_path.file_name().unwrap();
-        let target_template_path = PathBuf::from(target_dir).join(template_name);
-
-        fs::copy(&source_template_path, &target_template_path)
-            .map_err(|_| CopyError(PathBuf::from(source_template_path)))?;
+    for num in 0..TEMPLATES.len() {
+        let target_template_path = PathBuf::from(target_dir).join(TEMPLATE_NAMES[num]);
+        fs::write(&target_template_path, TEMPLATES[num])
+            .map_err(|_| CopyError(PathBuf::from(TEMPLATE_NAMES[num])))?;
     }
 
     Ok(())

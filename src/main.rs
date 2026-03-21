@@ -14,10 +14,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     let config_path = SSGBlogConfig::search_config_file()?;
     let config = SSGBlogConfig::parse_config(&config_path)?;
 
-    let posts_content = generate_posts_to_content(config.posts_per_load_count)?;
+    let posts_content = generate_posts_to_content(config.posts_per_load_count as u32)?;
     let pattern_to_content_map = config.get_pattern_to_content(posts_content);
 
-    generate_posts_to_files(config.posts_per_load_count)?;
+    generate_posts_to_files(config.posts_per_load_count as u32)?;
     
     clean_dir(&config.out_dir)?;
     copy_templates(&config.out_dir)?;

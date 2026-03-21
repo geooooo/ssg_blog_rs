@@ -1,12 +1,11 @@
 use std::error::Error;
 use std::fs;
-use std::env;
 use std::path::PathBuf;
 use std::fmt::{Debug, Display};
 use std::io::{BufRead, BufReader};
 use regex::Regex;
-
 use super::params::{POSTS_DIR, POSTS_TEMP_DIR};
+use super::copy::clean_dir;
 
 const POST_TEMPLATE: &'static str = r"
     <article class='post'>
@@ -49,18 +48,18 @@ impl Display for GenError {
 
 impl Error for GenError {}
 
-pub fn generate_posts_to_content(count: u8) -> Result<String, Box<dyn Error>> {
+pub fn generate_posts_to_content(count: u32) -> Result<String, Box<dyn Error>> {
     let link_pattern = Regex::new(r"(https:\/\/[\w\.\/#@-]+)")?;
     let mut contents: Vec<String> = vec![];
-    let last_post_number = fs::read_dir(POSTS_DIR)?.count() as u32;
 
-    let first_post_number = if count as u32 >= last_post_number { 
+    let top_post_number = fs::read_dir(POSTS_DIR)?.count() as u32;
+    let bottom_post_number = if count >= top_post_number { 
         1 
     } else {
-        last_post_number - count as u32
+        top_post_number - count + 1
     };
 
-    for number in (first_post_number..=last_post_number).rev()  {
+    for number in (bottom_post_number..=top_post_number).rev() {
         let post_data = parse_post_file(number, &link_pattern)?;
         let post_content = generate_post(post_data);
 
@@ -70,21 +69,11 @@ pub fn generate_posts_to_content(count: u8) -> Result<String, Box<dyn Error>> {
     Ok(contents.join(POST_SEP_TEMPLATE))
 }
 
-pub fn generate_posts_to_files(done_count: u8) -> Result<(), Box<dyn Error>> {
-    let posts_temp_dir_path = env::current_exe()?
-        .parent().unwrap()
-        .parent().unwrap()
-        .to_path_buf()
-        .join(POSTS_TEMP_DIR);
+pub fn generate_posts_to_files(done_count: u32) -> Result<(), Box<dyn Error>> {
+    clean_dir(POSTS_TEMP_DIR)?;
 
-    if fs::exists(&posts_temp_dir_path)? {
-        fs::remove_dir_all(&posts_temp_dir_path)?;
-    }
-
-    fs::create_dir(&posts_temp_dir_path)?;
-
-    let post_count = fs::read_dir(POSTS_DIR)?.count() as u32 - 1;
-    if done_count as u32 >= post_count {
+    let post_count = fs::read_dir(POSTS_DIR)?.count() as u32;
+    if done_count >= post_count {
         return Ok(());
     }
 
@@ -94,7 +83,7 @@ pub fn generate_posts_to_files(done_count: u8) -> Result<(), Box<dyn Error>> {
         let post_data = parse_post_file(number, &link_pattern)?;
         let post_content = generate_post(post_data);
 
-        let post_file_path = PathBuf::from(&posts_temp_dir_path).join(format!("{number}.html"));
+        let post_file_path = PathBuf::from(POSTS_TEMP_DIR).join(format!("{number}.html"));
         fs::write(&post_file_path, post_content)?;
     }
     
@@ -102,15 +91,13 @@ pub fn generate_posts_to_files(done_count: u8) -> Result<(), Box<dyn Error>> {
 }
 
 fn parse_post_file(number: u32, link_pattern: &Regex) -> Result<PostData, Box<dyn Error>> {
-    let mut post_data = PostData::default();
-    
-    let post_file_name = format!("{number}.md");
-    let post_file_path = PathBuf::from(POSTS_DIR).join(post_file_name);
-
+    let post_file_path = PathBuf::from(POSTS_DIR).join(format!("{number}.md"));
     let file = fs::File::open(&post_file_path)
         .map_err(|_| GenError(post_file_path))?;
     let mut reader = BufReader::new(&file);
 
+    let mut post_data = PostData::default();
+    
     reader.read_line(&mut String::new())?;
 
     let mut line = String::new();
