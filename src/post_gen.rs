@@ -1,11 +1,12 @@
 use std::error::Error;
 use std::fs;
+use std::env;
 use std::path::PathBuf;
 use std::fmt::{Debug, Display};
 use std::io::{BufRead, BufReader};
 use regex::Regex;
 
-use super::params::{POSTS_DIR, POSTS_TEMP_DIR_PATH};
+use super::params::{POSTS_DIR, POSTS_TEMP_DIR};
 
 const POST_TEMPLATE: &'static str = r"
     <article class='post'>
@@ -70,11 +71,17 @@ pub fn generate_posts_to_content(count: u8) -> Result<String, Box<dyn Error>> {
 }
 
 pub fn generate_posts_to_files(done_count: u8) -> Result<(), Box<dyn Error>> {
-    if fs::exists(POSTS_TEMP_DIR_PATH)? {
-        fs::remove_dir_all(POSTS_TEMP_DIR_PATH)?;
+    let posts_temp_dir_path = env::current_exe()?
+        .parent().unwrap()
+        .parent().unwrap()
+        .to_path_buf()
+        .join(POSTS_TEMP_DIR);
+
+    if fs::exists(&posts_temp_dir_path)? {
+        fs::remove_dir_all(&posts_temp_dir_path)?;
     }
 
-    fs::create_dir(POSTS_TEMP_DIR_PATH)?;
+    fs::create_dir(&posts_temp_dir_path)?;
 
     let post_count = fs::read_dir(POSTS_DIR)?.count() as u32 - 1;
     if done_count as u32 >= post_count {
@@ -87,7 +94,7 @@ pub fn generate_posts_to_files(done_count: u8) -> Result<(), Box<dyn Error>> {
         let post_data = parse_post_file(number, &link_pattern)?;
         let post_content = generate_post(post_data);
 
-        let post_file_path = PathBuf::from(POSTS_TEMP_DIR_PATH).join(format!("{number}.html"));
+        let post_file_path = PathBuf::from(&posts_temp_dir_path).join(format!("{number}.html"));
         fs::write(&post_file_path, post_content)?;
     }
     

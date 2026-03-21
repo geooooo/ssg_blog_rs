@@ -1,8 +1,9 @@
 use std::error::Error;
 use std::path::{Path, PathBuf};
 use std::fs;
+use std::env;
 use std::fmt::{Debug, Display};
-use super::params::{POSTS_TEMP_DIR_PATH, ASSETS_DIR, POSTS_DIR, TEMPLATE_PATHS};
+use super::params::{POSTS_TEMP_DIR, ASSETS_DIR, POSTS_DIR, TEMPLATE_PATHS};
 
 #[derive(Debug)]
 #[allow(unused)]
@@ -50,7 +51,12 @@ pub fn copy_assets(target_dir: &str) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn move_posts(target_dir: &str) -> Result<(), Box<dyn Error>> {
-    let source_assets_path = PathBuf::from(POSTS_TEMP_DIR_PATH);
+    let posts_temp_dir_path = env::current_exe()?
+        .parent().unwrap()
+        .parent().unwrap()
+        .to_path_buf()
+        .join(POSTS_TEMP_DIR);
+    let source_assets_path = PathBuf::from(&posts_temp_dir_path);
     let target_assets_path = PathBuf::from(target_dir).join(POSTS_DIR);
 
     copy_dir_recursive(&source_assets_path, &target_assets_path)?;
@@ -63,7 +69,11 @@ pub fn move_posts(target_dir: &str) -> Result<(), Box<dyn Error>> {
 
 pub fn copy_templates(target_dir: &str) -> Result<(), Box<dyn Error>> {
     for source_template_path in TEMPLATE_PATHS {
-        let source_template_path = PathBuf::from(source_template_path);
+        let source_template_path = env::current_exe()?
+            .parent().unwrap()
+            .parent().unwrap()
+            .to_path_buf()
+            .join(source_template_path);
         let template_name = source_template_path.file_name().unwrap();
         let target_template_path = PathBuf::from(target_dir).join(template_name);
 

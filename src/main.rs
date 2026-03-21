@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let pattern_to_content_map = config.get_pattern_to_content(posts_content);
 
     generate_posts_to_files(config.posts_per_load_count)?;
-
+    
     clean_dir(&config.out_dir)?;
     copy_templates(&config.out_dir)?;
     copy_assets(&config.out_dir)?;
