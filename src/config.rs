@@ -71,7 +71,7 @@ impl Into<HashMap<&'static str, String>> for &SSGBlogConfig {
             header_nav_items.push_str(&nav_item);
         }
 
-        let post_count = fs::read_dir(POSTS_DIR).unwrap().count() - 1;
+        let post_count = fs::read_dir(POSTS_DIR).unwrap().count();
 
         hashmap! {
             "title" => self.title.to_owned(),
