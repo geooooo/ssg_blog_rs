@@ -7,7 +7,7 @@ now I am doing that for my personal blog inside my [landing site](https://github
 
 * Simple configuration
 * Single build
-* Make your posts by simple format and text files
+* Make your posts by MD format and text files
 * Lazy loading posts on scroll down
 
 ## Future and ideas
@@ -119,5 +119,20 @@ images:
   - assets/posts/1/2.png
 ---
 
-some text
+\- not a list item (escaped)
+
+- list item1
+- list item2
+
+1) list item1
+2) list item2
+
+```
+var pi = 3.14;
+```
+
+paragraph1
+
+paragraph2 
+https://some-site.com (currently not as MD)
 ```

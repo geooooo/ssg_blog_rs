@@ -20,16 +20,29 @@ a {
     color: #4f8cb0;
 }
 
+ul {
+    list-style-position: inside;
+    margin-bottom: 10px;
+}
+
+ul:last-child {
+    margin-bottom: 0;
+}
+
+li {
+    margin-bottom: 5px;
+}
+
+li:last-child {
+    margin-bottom: 0px;
+}
+
 h1, h2, h3 {
     color: var(--header-color);
 }
 
 h3 {
     font-size: 1.1rem;
-}
-
-ol, ul {
-    list-style-type: none;
 }
 
 html {
@@ -281,7 +294,6 @@ body {
 }
 
 .post-content p {
-    text-indent: 1rem;
     margin-bottom: 10px;
 }
 
