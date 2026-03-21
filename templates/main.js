@@ -65,7 +65,7 @@ function loadPosts() {
         postNumber--, postLoadCount--
     ) {
         console.log("Lazy load post with number = " + postNumber);
-        var promise = window.fetch("/posts/" + postNumber + ".html").then(function(response) {
+        var promise = window.fetch(window.location.pathname + "posts/" + postNumber + ".html").then(function(response) {
             return response.text();
         });
 
