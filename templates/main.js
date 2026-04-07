@@ -18,7 +18,6 @@ function onWindowLoad() {
 
     loaderElement = window.document.querySelector(".loader");
     
-
     startPostsLazyLoad();
 }
 

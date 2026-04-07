@@ -1,12 +1,25 @@
+@font-face {
+    font-family: 'Roboto';
+    src: url('assets/fonts/Roboto-Regular.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Roboto';
+    src: url('assets/fonts/Roboto-Bold.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 * {
     margin: 0;
     border: 0;
     padding: 0;
     outline: 0;
     font-family: "Roboto", sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-    font-variation-settings: "wdth" 100;
 }
 
 :root {
@@ -177,7 +190,7 @@ body {
     }
 }
 
-.main-nav {
+.main-nav ul {
     display: flex;
     flex-wrap: wrap;
     flex-direction: row;
@@ -220,34 +233,6 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-}
-
-.contacts {
-    display: flex;
-    flex-direction: column;
-}
-
-.contacts-header {
-    margin-bottom: 5px;
-    font-size: 1rem;
-}
-
-.contacts-header a {
-    font-weight: normal;
-}
-
-.contacts-list {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-}
-
-.contacts-list li {
-    margin-bottom: 5px;
-}
-
-.contacts-list li:last-child {
-    margin-bottom: 0;
 }
 
 .join-line {
@@ -313,14 +298,7 @@ body {
     background-color: var(--page-background-color);
 }
 
-.post-footer .preview-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
-}
-
-.post-footer .preview-container img {
+.post-footer img {
     width: 100%;
 }
 
@@ -365,11 +343,6 @@ body {
 
     .content {
         padding: 0 20px;
-    }
-
-    .preview-container.preview-container_active {
-        height: 70vh !important;
-        top: 15vh !important;
     }
 }
 

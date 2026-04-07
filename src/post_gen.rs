@@ -21,9 +21,7 @@ const POST_TEMPLATE: &'static str = r"
 const POST_FOOTER_TEMPLATE: &'static str = r"<footer class='post-footer'>{0}</footer>";
 
 const POST_IMG_TEMPLATE: &'static str = r"
-    <div class='preview-container'>
-        <img src='{0}' alt=''>
-    </div>
+    <img src='{0}' alt=''>
 ";
 
 const POST_SEP_TEMPLATE: &'static str = "<div class='join-line'></div>";

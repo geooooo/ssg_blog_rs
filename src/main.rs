@@ -1,3 +1,6 @@
+// TODO: Support custom styles
+// TODO: Minify CSS, JS
+
 mod config;
 mod template;
 mod post_gen;

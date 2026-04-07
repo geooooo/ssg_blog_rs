@@ -1,6 +1,5 @@
 use std::collections::HashMap;
 use std::fs;
-use std::path::PathBuf;
 use std::error::Error;
 use std::fmt::{Display, Debug};
 use maplit::hashmap;
